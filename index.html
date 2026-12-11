@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Megamp · Warranty Claims</title>
+<style>
+  :root {
+    --bg:#f5f6fb; --surface:#ffffff; --soft:#f0f1fa; --text:#1e1b3a; --muted:#6b6f8d; --border:#e6e8f2;
+    --brand:#5b5bd6; --brand-2:#8b5cf6; --brand-soft:#ecebff; --shadow:0 4px 18px rgba(60,60,130,.08);
+    --new:#2f6fed; --new-bg:#e8efff; --insp:#c27803; --insp-bg:#fff4db;
+    --ok:#12a066; --ok-bg:#dcf7ea; --bad:#e5484d; --bad-bg:#ffe6e7;
+  }
+  :root[data-theme="dark"] {
+    --bg:#0f1020; --surface:#181a30; --soft:#20233f; --text:#ecedff; --muted:#9a9fc4; --border:#2a2d4a;
+    --brand:#8b8bf5; --brand-2:#a78bfa; --brand-soft:#26284d; --shadow:0 4px 18px rgba(0,0,0,.35);
+    --new:#7aa7ff; --new-bg:#1a2c52; --insp:#f0b84f; --insp-bg:#3b2f17;
+    --ok:#4fd89b; --ok-bg:#14382a; --bad:#ff8085; --bad-bg:#431f23;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.45; }
+  button { font:inherit; cursor:pointer; } input,select,textarea { font:inherit; }
+  .topbar { background:linear-gradient(120deg,var(--brand),var(--brand-2)); color:#fff; padding:14px 24px; display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+  .brand { font-weight:800; font-size:1.2rem; letter-spacing:.2px; } .brand small { display:block; font-weight:400; font-size:.78rem; opacity:.85; }
+  .spacer { flex:1; }
+  .pill { background:rgba(255,255,255,.18); border-radius:999px; padding:4px 12px; font-size:.82rem; }
+  .top-btn { background:rgba(255,255,255,.18); color:#fff; border:0; border-radius:10px; padding:8px 13px; font-weight:600; }
+  .top-btn:hover { background:rgba(255,255,255,.3); } .top-btn.solid { background:#fff; color:var(--brand); }
+  main { max-width:1180px; margin:0 auto; padding:22px 16px 60px; }
+  .panel { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:18px; box-shadow:var(--shadow); margin-bottom:20px; }
+  .panel h2 { margin:0 0 12px; font-size:1.02rem; }
+  /* cards */
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:14px; margin-bottom:16px; }
+  .card { background:var(--surface); border:1.5px solid var(--border); border-radius:16px; padding:16px; text-align:left; color:var(--text); box-shadow:var(--shadow); transition:transform .12s, border-color .12s; }
+  .card:hover { transform:translateY(-2px); } .card.active { border-color:var(--brand); background:var(--brand-soft); }
+  .card .ico { font-size:1.3rem; } .card .label { font-size:.78rem; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin-top:4px; }
+  .card .count { font-size:2rem; font-weight:800; line-height:1.1; }
+  .dist { display:flex; height:10px; border-radius:99px; overflow:hidden; background:var(--soft); margin:0 0 22px; }
+  .dist span { transition:width .4s; }
+  .c-New{background:var(--new)} .c-Inspection{background:var(--insp)} .c-Approved{background:var(--ok)} .c-Rejected{background:var(--bad)}
+  /* layout */
+  .grid2 { display:grid; grid-template-columns:2fr 1fr; gap:20px; } @media(max-width:860px){ .grid2{grid-template-columns:1fr;} }
+  .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; } .grow { flex:1 1 220px; }
+  input[type=text],input[type=search],input[type=password],select,textarea { padding:10px 12px; border:1.5px solid var(--border); border-radius:10px; background:var(--soft); color:var(--text); width:100%; }
+  .row input,.row select { width:auto; } .row .grow { width:auto; }
+  input:focus,select:focus,textarea:focus,button:focus-visible { outline:2px solid var(--brand); outline-offset:1px; }
+  .btn { padding:9px 16px; border-radius:10px; border:0; background:var(--brand); color:#fff; font-weight:600; }
+  .btn:hover { filter:brightness(1.08); } .btn:disabled { opacity:.55; cursor:wait; }
+  .btn.ghost { background:var(--brand-soft); color:var(--brand); } .btn.bad { background:var(--bad); } .btn.ok { background:var(--ok); }
+  .btn.sm { padding:5px 11px; font-size:.84rem; border-radius:8px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .chip { background:var(--soft); border:1px solid var(--border); color:var(--muted); border-radius:99px; padding:4px 12px; font-size:.82rem; } .chip:hover { color:var(--brand); border-color:var(--brand); }
+  .active-chip { display:inline-flex; gap:8px; align-items:center; margin-top:12px; background:var(--brand-soft); color:var(--brand); border-radius:99px; padding:4px 6px 4px 12px; font-size:.85rem; font-weight:600; }
+  .active-chip button { border:0; background:transparent; color:inherit; font-size:1rem; }
+  .ai-out { margin-top:12px; padding:12px 14px; background:var(--soft); border-radius:12px; white-space:pre-wrap; font-size:.92rem; border-left:4px solid var(--brand); }
+  .tag-ai { font-size:.68rem; background:linear-gradient(120deg,var(--brand),var(--brand-2)); color:#fff; padding:2px 8px; border-radius:99px; margin-left:6px; vertical-align:middle; }
+  details summary { cursor:pointer; color:var(--muted); font-size:.86rem; margin-top:12px; } .hint { font-size:.8rem; color:var(--muted); margin:6px 0 0; }
+  /* table */
+  .table-wrap { overflow-x:auto; margin-top:6px; }
+  table { width:100%; border-collapse:collapse; min-width:780px; }
+  th,td { text-align:left; padding:11px 12px; border-bottom:1px solid var(--border); white-space:nowrap; }
+  th { font-size:.75rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); user-select:none; cursor:pointer; } th:hover { color:var(--brand); }
+  th.sorted { color:var(--brand); } th:last-child { cursor:default; } th:last-child:hover { color:var(--muted); }
+  tbody tr { cursor:pointer; } tbody tr:hover { background:var(--soft); }
+  .badge { display:inline-block; padding:3px 11px; border-radius:99px; font-size:.78rem; font-weight:700; }
+  .b-New{background:var(--new-bg);color:var(--new)} .b-Inspection{background:var(--insp-bg);color:var(--insp)} .b-Approved{background:var(--ok-bg);color:var(--ok)} .b-Rejected{background:var(--bad-bg);color:var(--bad)}
+  .late { font-size:.74rem; color:var(--bad); margin-left:6px; font-weight:600; }
+  .meta { color:var(--muted); font-size:.85rem; } .empty { text-align:center; color:var(--muted); padding:34px; }
+  /* city chart */
+  .bar { display:flex; align-items:center; gap:10px; width:100%; background:none; border:0; padding:5px 0; color:var(--text); text-align:left; }
+  .bar .name { width:86px; font-size:.86rem; } .bar .track { flex:1; height:12px; background:var(--soft); border-radius:99px; overflow:hidden; }
+  .bar .fill { height:100%; background:linear-gradient(90deg,var(--brand),var(--brand-2)); border-radius:99px; transition:width .4s; } .bar .n { width:20px; text-align:right; font-weight:700; font-size:.86rem; }
+  .bar.on .name { color:var(--brand); font-weight:700; }
+  /* drawer / modal / login */
+  .overlay { position:fixed; inset:0; background:rgba(20,18,50,.45); display:none; z-index:30; } .overlay.show { display:block; }
+  .drawer { position:fixed; top:0; right:0; bottom:0; width:min(440px,100%); background:var(--surface); box-shadow:-8px 0 30px rgba(0,0,0,.2); padding:22px; overflow-y:auto; transform:translateX(100%); transition:transform .22s; z-index:31; }
+  .drawer.show { transform:none; }
+  .drawer h3 { margin:0; font-size:1.3rem; } .x { float:right; border:0; background:var(--soft); color:var(--text); width:32px; height:32px; border-radius:50%; font-size:1.1rem; }
+  .kv { display:grid; grid-template-columns:110px 1fr; gap:6px 10px; margin:14px 0; font-size:.92rem; } .kv dt { color:var(--muted); } .kv dd { margin:0; }
+  .steps { display:flex; align-items:center; margin:16px 0; } .step { flex:1; text-align:center; font-size:.78rem; color:var(--muted); position:relative; }
+  .step i { display:block; width:26px; height:26px; line-height:26px; margin:0 auto 4px; border-radius:50%; background:var(--soft); font-style:normal; font-weight:700; }
+  .step.done i { background:var(--brand); color:#fff; } .step.done { color:var(--text); }
+  .step.final-Approved i { background:var(--ok); color:#fff; } .step.final-Rejected i { background:var(--bad); color:#fff; }
+  .line { height:2px; background:var(--border); flex:0 0 24px; }
+  .tl { list-style:none; padding:0 0 0 14px; margin:8px 0 14px; border-left:2px solid var(--border); } .tl li { margin:0 0 12px 8px; font-size:.88rem; position:relative; }
+  .tl li::before { content:""; position:absolute; left:-18px; top:6px; width:8px; height:8px; border-radius:50%; background:var(--brand); }
+  .modal { position:fixed; inset:0; display:none; place-items:center; z-index:40; padding:16px; } .modal.show { display:grid; }
+  .box { background:var(--surface); border-radius:18px; padding:22px; width:min(440px,100%); box-shadow:0 20px 60px rgba(0,0,0,.3); }
+  .box h3 { margin:0 0 12px; } .field { margin-bottom:12px; } .field label { display:block; font-size:.82rem; color:var(--muted); margin-bottom:4px; }
+  .err { color:var(--bad); font-size:.85rem; min-height:1.2em; }
+  .login-bg { background:linear-gradient(120deg,var(--brand),var(--brand-2)); }
+  #toasts { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); display:grid; gap:8px; z-index:60; }
+  .toast { background:var(--text); color:var(--bg); padding:10px 18px; border-radius:12px; font-size:.9rem; box-shadow:var(--shadow); animation:pop .2s; } .toast.err { background:var(--bad); color:#fff; }
+  @keyframes pop { from{opacity:0; transform:translateY(8px)} }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">⚡ Megamp<small>Battery Warranty Claims</small></div>
+  <div class="spacer"></div>
+  <span class="pill" id="mode">Standalone demo</span>
+  <span class="pill" id="who" hidden></span>
+  <button class="top-btn" id="exportBtn" title="Download the rows you see as CSV">⬇ CSV</button>
+  <button class="top-btn" id="themeBtn" title="Switch light / dark" aria-label="Switch theme">🌙</button>
+  <button class="top-btn" id="logoutBtn" hidden>Log out</button>
+  <button class="top-btn solid" id="newBtn">＋ New claim</button>
+</div>
+
+<main>
+  <section class="cards" id="cards" aria-label="Claim summary"></section>
+  <div class="dist" id="dist" aria-hidden="true"></div>
+
+  <section class="panel">
+    <h2>AI Assistant <span class="tag-ai">AI</span></h2>
+    <div class="row">
+      <input type="text" id="aiQuery" class="grow" placeholder='Ask in plain English, e.g. "approved claims in Mysuru"' aria-label="Ask the AI assistant">
+      <button class="btn" id="aiAsk">Filter with AI</button>
+      <button class="btn ghost" id="aiInsights">Summarise claims</button>
+    </div>
+    <div class="chips" id="examples"></div>
+    <div id="aiChip"></div>
+    <div id="aiOut" class="ai-out" hidden aria-live="polite"></div>
+    <details>
+      <summary>AI settings</summary>
+      <div class="row" style="margin-top:10px">
+        <input type="password" id="apiKey" class="grow" placeholder="API key (only needed when not using the backend)" autocomplete="off">
+        <select id="provider" aria-label="AI provider" style="width:auto"><option value="gemini">Gemini (free key)</option><option value="claude">Claude</option></select>
+        <input type="text" id="model" value="gemini-flash-latest" aria-label="Model name" style="width:190px">
+        <button class="btn ghost" id="saveKey">Save</button>
+      </div>
+      <p class="hint">With the backend running, the AI key lives on the server (backend/.env). Without it, the assistant uses offline rules, or the provider you pick here if you paste a key (stored in this browser only). Free Gemini key: aistudio.google.com</p>
+    </details>
+  </section>
+
+  <div class="grid2">
+    <section class="panel">
+      <div class="row">
+        <input type="search" id="search" class="grow" placeholder="Search claim number or serial…  ( press / )" aria-label="Search claims">
+        <select id="statusFilter" aria-label="Filter by status"><option value="">All statuses</option><option>New</option><option>Inspection</option><option>Approved</option><option>Rejected</option></select>
+        <button class="btn ghost" id="reset">Reset</button>
+      </div>
+      <p class="meta" id="count" style="margin:10px 0 0"></p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th data-k="claimNo">Claim</th><th data-k="serial">Serial</th><th data-k="model">Model</th><th data-k="city">City</th>
+            <th data-k="date">Date</th><th data-k="status">Status</th><th>Action</th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="panel">
+      <h2>Claims by city</h2>
+      <div id="cityChart"></div>
+      <p class="hint">Click a city to filter the table.</p>
+    </section>
+  </div>
+</main>
+
+<!-- claim drawer -->
+<div class="overlay" id="drawerBg"></div>
+<aside class="drawer" id="drawer" aria-label="Claim details"></aside>
+
+<!-- new claim modal -->
+<div class="overlay" id="modalBg"></div>
+<div class="modal" id="modal"><div class="box">
+  <h3>New warranty claim</h3>
+  <div class="field"><label for="fSerial">Battery serial</label><input type="text" id="fSerial" placeholder="MB12-240518-0042" autocomplete="off"></div>
+  <div class="field"><label for="fModel">Model</label><select id="fModel"></select></div>
+  <div class="field"><label for="fCity">City</label><input type="text" id="fCity" list="cityList" placeholder="e.g. Mysuru"><datalist id="cityList"></datalist></div>
+  <div class="field"><label for="fDesc">What went wrong?</label><textarea id="fDesc" rows="3" maxlength="300"></textarea></div>
+  <div class="err" id="fErr"></div>
+  <div class="row" style="justify-content:flex-end"><button class="btn ghost" id="fCancel">Cancel</button><button class="btn" id="fSave">Raise claim</button></div>
+</div></div>
+
+<!-- login (backend mode only) -->
+<div class="modal login-bg" id="login"><div class="box">
+  <h3>⚡ Megamp staff login</h3>
+  <div class="field"><label for="user">Username</label><input type="text" id="user" autocomplete="username"></div>
+  <div class="field"><label for="pass">Password</label><input type="password" id="pass" autocomplete="current-password"></div>
+  <div class="err" id="loginErr"></div>
+  <button class="btn" id="loginBtn" style="width:100%">Log in</button>
+  <p class="hint">Try a demo account:</p>
+  <div class="chips">
+    <button class="chip" data-u="viewer" data-p="viewer123">viewer</button><button class="chip" data-u="staff" data-p="staff123">staff</button>
+    <button class="chip" data-u="approver" data-p="approver123">approver</button><button class="chip" data-u="admin" data-p="admin123">admin</button>
+  </div>
+</div></div>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ============ 1. Data (15 made-up claims; description is an extra field used in the detail panel) ============ */
+const STATUSES = ["New", "Inspection", "Approved", "Rejected"];
+const NEXT = { New: ["Inspection"], Inspection: ["Approved", "Rejected"], Approved: [], Rejected: [] };
+const ICON = { total: "📋", New: "🆕", Inspection: "🔍", Approved: "✅", Rejected: "❌" };
+const STALE_DAYS = 7, WARRANTY_MONTHS = 36;
+const claims = [
+  {"claimNo": "WC-1001", "serial": "MB12-240518-0042", "model": "MB-12V-100Ah", "city": "Mysuru", "date": "2026-11-28", "status": "Inspection", "description": "Battery drains within two hours of full charge."},
+  {"claimNo": "WC-1002", "serial": "MB12-240611-0107", "model": "MB-12V-100Ah", "city": "Bengaluru", "date": "2026-12-05", "status": "New", "description": "Battery will not charge; indicator stays red."},
+  {"claimNo": "WC-1003", "serial": "MB24-240302-0311", "model": "MB-24V-200Ah", "city": "Mangaluru", "date": "2026-11-12", "status": "Approved", "description": "Swollen casing after three months of use."},
+  {"claimNo": "WC-1004", "serial": "MB12-240719-0555", "model": "MB-12V-150Ah", "city": "Hubballi", "date": "2026-12-02", "status": "New", "description": "Sudden power cut-off under normal load."},
+  {"claimNo": "WC-1005", "serial": "MB48-240123-0019", "model": "MB-48V-100Ah", "city": "Chennai", "date": "2026-11-05", "status": "Rejected", "description": "Terminal corrosion; water damage found."},
+  {"claimNo": "WC-1006", "serial": "MB12-240809-0620", "model": "MB-12V-150Ah", "city": "Mysuru", "date": "2026-11-30", "status": "Inspection", "description": "Backup time dropped to half of rated."},
+  {"claimNo": "WC-1007", "serial": "MB24-240415-0204", "model": "MB-24V-200Ah", "city": "Hyderabad", "date": "2026-11-20", "status": "Approved", "description": "Cell imbalance reported by the inverter."},
+  {"claimNo": "WC-1008", "serial": "MB12-240901-0733", "model": "MB-12V-100Ah", "city": "Bengaluru", "date": "2026-12-07", "status": "New", "description": "Unusual heating while charging."},
+  {"claimNo": "WC-1009", "serial": "MB48-240210-0088", "model": "MB-48V-100Ah", "city": "Mysuru", "date": "2026-11-15", "status": "Inspection", "description": "Voltage falls sharply when load is applied."},
+  {"claimNo": "WC-1010", "serial": "MB12-240522-0391", "model": "MB-12V-150Ah", "city": "Chennai", "date": "2026-11-02", "status": "Rejected", "description": "Customer used an incompatible charger."},
+  {"claimNo": "WC-1011", "serial": "MB24-240630-0456", "model": "MB-24V-200Ah", "city": "Bengaluru", "date": "2026-12-01", "status": "New", "description": "Leaking electrolyte near the vent cap."},
+  {"claimNo": "WC-1012", "serial": "MB12-241002-0810", "model": "MB-12V-100Ah", "city": "Hubballi", "date": "2026-11-25", "status": "Inspection", "description": "Fails to start the inverter after a power cut."},
+  {"claimNo": "WC-1013", "serial": "MB48-240705-0127", "model": "MB-48V-100Ah", "city": "Mangaluru", "date": "2026-11-18", "status": "Approved", "description": "Capacity test shows 40% of rated Ah."},
+  {"claimNo": "WC-1014", "serial": "MB12-241015-0902", "model": "MB-12V-150Ah", "city": "Hyderabad", "date": "2026-12-06", "status": "New", "description": "Battery shows full charge but dies at once."},
+  {"claimNo": "WC-1015", "serial": "MB24-240828-0267", "model": "MB-24V-200Ah", "city": "Mysuru", "date": "2026-11-22", "status": "Approved", "description": "Internal short circuit detected by service centre."}
+];
+claims.forEach((c) => (c.history = [{ from: null, to: "New", by: "System", note: "Claim raised", at: c.date + "T09:00:00Z" }]));
+
+/* ============ 2. State & helpers ============ */
+const net = { server: false, token: "", role: "approver", name: "You" };   // standalone page: one user who may do everything
+const state = { search: "", status: "", city: "", ai: null, sort: { key: "date", dir: -1 }, open: null };
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const todayISO = () => new Date().toISOString().slice(0, 10);
+const daysOld = (d) => Math.max(0, Math.floor((Date.now() - new Date(d)) / 864e5));
+const isOpen = (c) => c.status === "New" || c.status === "Inspection";
+const isStale = (c) => isOpen(c) && daysOld(c.date) > STALE_DAYS;
+const fmt = (iso) => iso ? new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "-";
+const canInspect = () => ["staff", "approver", "admin"].includes(net.role);
+const canDecide = () => ["approver", "admin"].includes(net.role);
+const unique = (k) => [...new Set(claims.map((c) => c[k]))].sort();
+
+function warranty(c) {          // serial format MB12-YYMMDD-NNNN: the middle part is the manufacture date
+  const m = /^MB\d{2}-(\d{2})(\d{2})(\d{2})-\d{4}$/.exec(c.serial || "");
+  if (!m) return null;
+  const made = new Date(Date.UTC(2000 + +m[1], +m[2] - 1, +m[3]));
+  const ends = new Date(made); ends.setUTCMonth(ends.getUTCMonth() + WARRANTY_MONTHS);
+  return { made: made.toISOString().slice(0, 10), ends: ends.toISOString().slice(0, 10), ok: ends > Date.now(), monthsLeft: Math.round((ends - Date.now()) / (30.44 * 864e5)) };
+}
+function toast(msg, type = "") {
+  const t = document.createElement("div"); t.className = "toast " + type; t.textContent = msg;
+  $("toasts").appendChild(t); setTimeout(() => t.remove(), 3200);
+}
+async function api(path, opts = {}) {
+  const res = await fetch(path, {
+    method: opts.method || "GET",
+    headers: { "content-type": "application/json", ...(net.token ? { authorization: "Bearer " + net.token } : {}) },
+    body: opts.body ? JSON.stringify(opts.body) : undefined
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || "Error " + res.status);
+  return data;
+}
+
+/* ============ 3. Filtering & sorting ============ */
+function visibleClaims() {
+  const q = state.search.trim().toLowerCase(), a = state.ai;
+  const list = claims.filter((c) => {
+    if (state.status && c.status !== state.status) return false;
+    if (state.city && c.city !== state.city) return false;
+    if (q && !(c.claimNo.toLowerCase().includes(q) || c.serial.toLowerCase().includes(q))) return false;
+    if (a) {
+      if (a.status && c.status !== a.status) return false;
+      if (a.city && c.city.toLowerCase() !== a.city.toLowerCase()) return false;
+      if (a.model && !c.model.toLowerCase().includes(a.model.toLowerCase())) return false;
+      if (a.stale && !isStale(c)) return false;
+      if (a.dateFrom && c.date < a.dateFrom) return false;
+      if (a.dateTo && c.date > a.dateTo) return false;
+    }
+    return true;
+  });
+  const { key, dir } = state.sort;
+  return list.sort((x, y) => (x[key] > y[key] ? 1 : x[key] < y[key] ? -1 : 0) * dir || x.claimNo.localeCompare(y.claimNo));
+}
+
+/* ============ 4. Rendering ============ */
+function renderCards() {
+  const counts = Object.fromEntries(STATUSES.map((s) => [s, claims.filter((c) => c.status === s).length]));
+  const mk = (key, label, n, st) => `<button class="card ${state.status === st ? "active" : ""}" data-status="${st}"><div class="ico">${ICON[key]}</div><div class="label">${label}</div><div class="count">${n}</div></button>`;
+  $("cards").innerHTML = mk("total", "Total claims", claims.length, "") + STATUSES.map((s) => mk(s, s, counts[s], s)).join("");
+  $("dist").innerHTML = claims.length ? STATUSES.map((s) => `<span class="c-${s}" style="width:${(counts[s] / claims.length) * 100}%" title="${s}: ${counts[s]}"></span>`).join("") : "";
+}
+function renderCities() {
+  const by = {}; claims.forEach((c) => (by[c.city] = (by[c.city] || 0) + 1));
+  const rows = Object.entries(by).sort((a, b) => b[1] - a[1]), max = rows[0] ? rows[0][1] : 1;
+  $("cityChart").innerHTML = rows.map(([c, n]) => `<button class="bar ${state.city === c ? "on" : ""}" data-city="${esc(c)}"><span class="name">${esc(c)}</span><span class="track"><span class="fill" style="width:${(n / max) * 100}%;display:block"></span></span><span class="n">${n}</span></button>`).join("");
+}
+function actionCell(c) {
+  const id = esc(c.claimNo);
+  if (c.status === "New") return canInspect() ? `<button class="btn sm" data-act="Inspection" data-id="${id}">Start inspection</button>` : `<span class="meta">Waiting</span>`;
+  if (c.status === "Inspection") return canDecide() ? `<button class="btn sm ok" data-act="Approved" data-id="${id}">Approve</button> <button class="btn sm bad" data-act="Rejected" data-id="${id}">Reject</button>` : `<span class="meta">Awaiting approver</span>`;
+  return `<span class="meta">Closed</span>`;
+}
+function renderTable() {
+  const list = visibleClaims();
+  $("count").textContent = `Showing ${list.length} of ${claims.length} claims. Click a row for details.`;
+  $("rows").innerHTML = list.length ? list.map((c) => `<tr data-no="${esc(c.claimNo)}">
+      <td><b>${esc(c.claimNo)}</b></td><td>${esc(c.serial)}</td><td>${esc(c.model)}</td><td>${esc(c.city)}</td>
+      <td>${esc(c.date)}${isStale(c) ? `<span class="late" title="Open for ${daysOld(c.date)} days">⚠ ${daysOld(c.date)}d</span>` : ""}</td>
+      <td><span class="badge b-${c.status}">${c.status}</span></td><td>${actionCell(c)}</td></tr>`).join("")
+    : `<tr><td colspan="7" class="empty">No claims match. Try Reset.</td></tr>`;
+  document.querySelectorAll("th[data-k]").forEach((th) => {
+    const on = th.dataset.k === state.sort.key; th.classList.toggle("sorted", on);
+    th.textContent = th.textContent.replace(/ [▲▼]$/, "") + (on ? (state.sort.dir > 0 ? " ▲" : " ▼") : "");
+  });
+}
+function renderChip() {
+  const a = state.ai;
+  $("aiChip").innerHTML = a ? `<span class="active-chip">AI filter: ${esc(a.explanation || "active")} <button id="clearAi" aria-label="Clear AI filter">×</button></span>` : "";
+}
+function render() {
+  $("statusFilter").value = state.status;
+  renderCards(); renderTable(); renderChip(); renderCities();
+  if (state.open) renderDrawer();
+}
+
+/* ============ 5. Claim actions (server or in-memory) ============ */
+async function changeStatus(no, status, note = "") {
+  const c = claims.find((x) => x.claimNo === no); if (!c) return;
+  if (!NEXT[c.status].includes(status)) return;             // never skip or reverse a stage
+  try {
+    if (net.server) Object.assign(c, (await api(`/api/claims/${no}/status`, { method: "PATCH", body: { status, note } })).claim);
+    else { c.history.push({ from: c.status, to: status, by: net.name, note, at: new Date().toISOString() }); c.status = status; }
+    toast(`${no} moved to ${status}`);
+    render();                                               // cards, chart, table and drawer update together
+  } catch (err) { toast(err.message, "err"); }
+}
+async function createClaim(data) {
+  if (net.server) { const c = (await api("/api/claims", { method: "POST", body: data })).claim; claims.push(c); return c; }
+  const serial = data.serial.toUpperCase();
+  if (claims.some((c) => c.serial === serial && isOpen(c))) throw new Error("An open claim already exists for this serial");
+  const n = Math.max(1000, ...claims.map((c) => +c.claimNo.slice(3))) + 1;
+  const c = { claimNo: "WC-" + n, serial, model: data.model, city: data.city, date: todayISO(), status: "New", description: data.description,
+    history: [{ from: null, to: "New", by: net.name, note: "Claim raised", at: new Date().toISOString() }] };
+  claims.push(c); return c;
+}
+
+/* ============ 6. Detail drawer ============ */
+async function openClaim(no) {
+  state.open = no; $("drawer").classList.add("show"); $("drawerBg").classList.add("show"); renderDrawer();
+  if (net.server) {                                          // load full history from the database
+    try { const c = claims.find((x) => x.claimNo === no); Object.assign(c, (await api("/api/claims/" + no)).claim); if (state.open === no) renderDrawer(); } catch {}
+  }
+}
+function closeDrawer() { state.open = null; $("drawer").classList.remove("show"); $("drawerBg").classList.remove("show"); }
+function renderDrawer() {
+  const c = claims.find((x) => x.claimNo === state.open); if (!c) return;
+  const w = warranty(c), final = c.status === "Approved" || c.status === "Rejected";
+  const step = (label, done, cls = "") => `<div class="step ${done ? "done" : ""} ${cls}"><i>${done ? "✓" : "•"}</i>${label}</div>`;
+  const note = $("noteBox") ? $("noteBox").value : "";
+  $("drawer").innerHTML = `
+    <button class="x" id="closeDrawer" aria-label="Close">×</button>
+    <h3>${esc(c.claimNo)} <span class="badge b-${c.status}">${c.status}</span></h3>
+    <div class="steps">${step("New", true)}<span class="line"></span>${step("Inspection", c.status !== "New")}<span class="line"></span>${step(final ? c.status : "Decision", final, final ? "final-" + c.status : "")}</div>
+    <dl class="kv">
+      <dt>Serial</dt><dd>${esc(c.serial)}</dd><dt>Model</dt><dd>${esc(c.model)}</dd><dt>City</dt><dd>${esc(c.city)}</dd>
+      <dt>Raised</dt><dd>${fmt(c.date)} ${isStale(c) ? `<span class="late">⚠ open ${daysOld(c.date)} days</span>` : ""}</dd>
+      <dt>Warranty</dt><dd>${w ? `${w.ok ? "✅ valid until" : "⛔ expired on"} ${fmt(w.ends)}${w.ok ? ` (~${w.monthsLeft} months left)` : ""}<br><span class="meta">Made ${fmt(w.made)}</span>` : "Unknown serial format"}</dd>
+      <dt>Problem</dt><dd>${esc(c.description) || "-"}</dd>
+    </dl>
+    <h4 style="margin:16px 0 4px">History</h4>
+    <ul class="tl">${(c.history || []).map((h) => `<li><b>${h.from ? esc(h.from) + " → " : ""}${esc(h.to)}</b> · ${esc(h.by)}<br><span class="meta">${fmt(h.at)}${h.note ? " · " + esc(h.note) : ""}</span></li>`).join("")}</ul>
+    ${(c.status === "New" && canInspect()) || (c.status === "Inspection" && canDecide()) ? `
+      <textarea id="noteBox" rows="2" maxlength="300" placeholder="Add a note (optional), e.g. inspection findings">${esc(note)}</textarea>
+      <div class="row" style="margin-top:10px">${c.status === "New" ? `<button class="btn" data-dact="Inspection">Start inspection</button>` : `<button class="btn ok" data-dact="Approved">Approve</button><button class="btn bad" data-dact="Rejected">Reject</button>`}</div>` : ""}
+    <div style="margin-top:16px"><button class="btn ghost" id="assessBtn">✨ Ask AI to assess this claim</button><div class="ai-out" id="assessOut" hidden></div></div>`;
+}
+$("drawer").addEventListener("click", async (e) => {
+  if (e.target.id === "closeDrawer") return closeDrawer();
+  const b = e.target.closest("[data-dact]");
+  if (b) return changeStatus(state.open, b.dataset.dact, $("noteBox") ? $("noteBox").value.trim() : "");
+  if (e.target.id === "assessBtn") {
+    const c = claims.find((x) => x.claimNo === state.open), out = $("assessOut"); e.target.disabled = true;
+    out.hidden = false; out.textContent = "Thinking…";
+    try {
+      const r = await askAI("assess", { claimNo: c.claimNo });
+      out.textContent = r.text || localAssess(c) + "\n(offline rules, no AI key set)";
+    } catch (err) { out.textContent = localAssess(c) + `\n(AI unavailable: ${err.message})`; }
+    e.target.disabled = false;
+  }
+});
+$("drawerBg").addEventListener("click", closeDrawer);
+
+/* ============ 7. AI assistant ============ */
+const getKey = () => { try { return localStorage.getItem("megamp_key") || ""; } catch { return ""; } };
+$("apiKey").value = getKey();
+const DEFAULT_MODEL = { gemini: "gemini-flash-latest", claude: "claude-sonnet-4-6" };
+try { $("provider").value = localStorage.getItem("megamp_provider") || "gemini"; $("model").value = localStorage.getItem("megamp_model") || DEFAULT_MODEL[$("provider").value]; } catch {}
+$("provider").addEventListener("change", () => { $("model").value = DEFAULT_MODEL[$("provider").value]; });
+$("saveKey").addEventListener("click", () => { try { localStorage.setItem("megamp_key", $("apiKey").value.trim()); localStorage.setItem("megamp_provider", $("provider").value); localStorage.setItem("megamp_model", $("model").value.trim()); } catch {} toast(getKey() ? "Key saved in this browser" : "Key cleared"); refreshMode(); });
+const showOut = (t) => { const o = $("aiOut"); o.hidden = false; o.textContent = t; };
+
+const PROMPTS = {
+  filter: () => `You convert a request about battery warranty claims into a JSON filter. Reply with ONLY a JSON object, no prose, no markdown.
+Allowed keys (omit any that do not apply): status (one of ${STATUSES.join(", ")}), city (one of ${unique("city").join(", ")}), model (one of ${unique("model").join(", ")}), stale (true = open more than ${STALE_DAYS} days, not yet Approved/Rejected), dateFrom and dateTo (YYYY-MM-DD), explanation (max 8 words). Today is ${todayISO()}.`,
+  summary: () => `You are an analyst for a battery manufacturer's warranty team. Given claim data, write exactly 3 short bullet points: workload/delays, patterns by city or model, and one recommended next action. Plain text, start each line with •. Today is ${todayISO()}.`,
+  assess: () => `You assist a warranty approver. Given one claim, write 2-3 plain sentences: whether it is within warranty (${WARRANTY_MONTHS} months from the manufacture date in the serial), whether the fault sounds like a defect or misuse, and a suggested next step. End with: "Advisory only, the approver decides." Today is ${todayISO()}.`
+};
+/* One entry point: backend (key on server) -> direct Claude call (key in browser) -> offline rules */
+async function askAI(kind, payload) {
+  if (net.server) return api("/api/ai/" + kind, { method: "POST", body: payload });
+  if (!getKey()) return { mode: "offline" };
+  const input = kind === "filter" ? payload.query : kind === "summary" ? JSON.stringify(claims.map(({ history, description, ...c }) => c)) : JSON.stringify(claims.find((c) => c.claimNo === payload.claimNo));
+  const provider = $("provider").value, model = $("model").value.trim() || DEFAULT_MODEL[provider];
+  const res = provider === "gemini"
+    ? await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": getKey() },
+        body: JSON.stringify({ systemInstruction: { parts: [{ text: PROMPTS[kind]() }] }, contents: [{ role: "user", parts: [{ text: input }] }], generationConfig: { maxOutputTokens: 1500 } })
+      })
+    : await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-api-key": getKey(), "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
+        body: JSON.stringify({ model, max_tokens: 700, system: PROMPTS[kind](), messages: [{ role: "user", content: input }] })
+      });
+  if (!res.ok) throw new Error("API error " + res.status);
+  const body = await res.json();
+  const text = provider === "gemini" ? ((body.candidates && body.candidates[0] && body.candidates[0].content.parts) || []).map((x) => x.text || "").join("")
+    : body.content.filter((b) => b.type === "text").map((b) => b.text).join("");
+  return kind === "filter" ? { mode: "ai", filter: JSON.parse(text.replace(/```json|```/g, "").trim()) } : { mode: "ai", text };
+}
+
+function localParse(q) {
+  const t = q.toLowerCase(), f = {};
+  STATUSES.forEach((s) => { if (t.includes(s.toLowerCase())) f.status = s; });
+  unique("city").forEach((c) => { if (t.includes(c.toLowerCase())) f.city = c; });
+  unique("model").forEach((m) => { if (t.includes(m.toLowerCase()) || t.includes(m.slice(3, 6).toLowerCase() + " ") || t.includes(m.slice(3, 6).toLowerCase() + "-")) f.model = m; });
+  if (/\b(old|stale|overdue|delayed|aging|ageing|late)\b/.test(t)) f.stale = true;
+  return f;
+}
+function localInsights() {
+  const top = (k) => Object.entries(claims.reduce((m, c) => ((m[c[k]] = (m[c[k]] || 0) + 1), m), {})).sort((a, b) => b[1] - a[1])[0];
+  const open = claims.filter(isOpen), stale = claims.filter(isStale), decided = claims.filter((c) => !isOpen(c));
+  const rate = decided.length ? Math.round((claims.filter((c) => c.status === "Approved").length / decided.length) * 100) : 0;
+  const [city, n] = top("city"), [model, m] = top("model");
+  return `• ${open.length} of ${claims.length} claims are still open; ${stale.length} waited over ${STALE_DAYS} days${stale.length ? " (" + stale.map((c) => c.claimNo).join(", ") + ")" : ""}.\n• Approval rate on decided claims: ${rate}%.\n• Most claims come from ${city} (${n}); most common model is ${model} (${m}).`;
+}
+function localAssess(c) {
+  const w = warranty(c);
+  if (!w) return "The serial number is not in the expected format, so warranty cannot be checked. Verify the serial before deciding.";
+  const next = c.status === "New" ? "Start inspection" : c.status === "Inspection" ? (w.ok ? "Approve if the inspection confirms a manufacturing fault" : "Reject, since the warranty has expired") : "No action needed, the claim is closed";
+  return `Warranty ${w.ok ? "is valid until " + fmt(w.ends) : "expired on " + fmt(w.ends)}. Reported problem: "${c.description || "not given"}". Suggested next step: ${next}. Advisory only, the approver decides.`;
+}
+
+async function aiFilter() {
+  const q = $("aiQuery").value.trim(); if (!q) return showOut("Type a question first.");
+  $("aiAsk").disabled = true; let f, note;
+  try {
+    const r = await askAI("filter", { query: q });
+    if (r.filter) { f = r.filter; note = "Filter created by AI."; } else { f = localParse(q); note = "Offline mode (no AI key): used built-in keyword rules."; }
+  } catch (err) { f = localParse(q); note = `AI unavailable (${err.message}). Used offline rules.`; }
+  const clean = {};                                           // validate, so a bad AI reply can never break the table
+  if (STATUSES.includes(f.status)) clean.status = f.status;
+  if (unique("city").some((c) => c.toLowerCase() === String(f.city).toLowerCase())) clean.city = unique("city").find((c) => c.toLowerCase() === String(f.city).toLowerCase());
+  if (unique("model").includes(f.model)) clean.model = f.model;
+  if (f.stale === true) clean.stale = true;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(f.dateFrom || "")) clean.dateFrom = f.dateFrom;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(f.dateTo || "")) clean.dateTo = f.dateTo;
+  if (Object.keys(clean).length) { clean.explanation = f.explanation || Object.entries(clean).map(([k, v]) => `${k}: ${v}`).join(", "); state.ai = clean; showOut(note); }
+  else { state.ai = null; showOut("I could not turn that into a filter. Mention a status, city, model, or 'old claims'."); }
+  $("aiAsk").disabled = false; render();
+}
+async function aiSummary() {
+  $("aiInsights").disabled = true; showOut("Working…");
+  try { const r = await askAI("summary", {}); showOut(r.text || "Offline summary (no AI key):\n" + localInsights()); }
+  catch (err) { showOut(`AI unavailable (${err.message}). Offline summary:\n` + localInsights()); }
+  $("aiInsights").disabled = false;
+}
+$("examples").innerHTML = ["Approved claims in Mysuru", "Old open claims", "Rejected claims", "New claims in Bengaluru"].map((t) => `<button class="chip">${t}</button>`).join("");
+$("examples").addEventListener("click", (e) => { if (e.target.classList.contains("chip")) { $("aiQuery").value = e.target.textContent; aiFilter(); } });
+$("aiAsk").addEventListener("click", aiFilter);
+$("aiQuery").addEventListener("keydown", (e) => { if (e.key === "Enter") aiFilter(); });
+$("aiInsights").addEventListener("click", aiSummary);
+$("aiChip").addEventListener("click", (e) => { if (e.target.id === "clearAi") { state.ai = null; render(); } });
+
+/* ============ 8. Page events ============ */
+$("cards").addEventListener("click", (e) => { const c = e.target.closest(".card"); if (c) { state.status = c.dataset.status; render(); } });
+$("cityChart").addEventListener("click", (e) => { const b = e.target.closest(".bar"); if (b) { state.city = state.city === b.dataset.city ? "" : b.dataset.city; render(); } });
+$("search").addEventListener("input", (e) => { state.search = e.target.value; renderTable(); });
+$("statusFilter").addEventListener("change", (e) => { state.status = e.target.value; render(); });
+$("reset").addEventListener("click", () => { Object.assign(state, { search: "", status: "", city: "", ai: null }); $("search").value = ""; $("aiQuery").value = ""; $("aiOut").hidden = true; render(); });
+document.querySelector("thead").addEventListener("click", (e) => {
+  const th = e.target.closest("th[data-k]"); if (!th) return;
+  state.sort = { key: th.dataset.k, dir: state.sort.key === th.dataset.k ? -state.sort.dir : 1 }; renderTable();
+});
+$("rows").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-act]");
+  if (btn) return changeStatus(btn.dataset.id, btn.dataset.act);
+  const tr = e.target.closest("tr[data-no]"); if (tr) openClaim(tr.dataset.no);
+});
+$("exportBtn").addEventListener("click", () => {
+  const rows = visibleClaims(), cols = ["claimNo", "serial", "model", "city", "date", "status"];
+  const csv = [cols.join(",")].concat(rows.map((c) => cols.map((k) => `"${String(c[k]).replace(/"/g, '""')}"`).join(","))).join("\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "claims.csv"; a.click();
+  toast(`Exported ${rows.length} claims`);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { closeDrawer(); closeModal(); }
+  if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); $("search").focus(); }
+});
+
+/* theme */
+function setTheme(t) { document.documentElement.dataset.theme = t; $("themeBtn").textContent = t === "dark" ? "☀️" : "🌙"; try { localStorage.setItem("megamp_theme", t); } catch {} }
+let saved = ""; try { saved = localStorage.getItem("megamp_theme") || ""; } catch {}
+setTheme(saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+$("themeBtn").addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+
+/* new-claim modal */
+function openModal() {
+  if (!canInspect()) return toast("Your role cannot create claims", "err");
+  $("fModel").innerHTML = unique("model").map((m) => `<option>${esc(m)}</option>`).join("");
+  $("cityList").innerHTML = unique("city").map((c) => `<option value="${esc(c)}">`).join("");
+  ["fSerial", "fCity", "fDesc"].forEach((i) => ($(i).value = "")); $("fErr").textContent = "";
+  $("modal").classList.add("show"); $("modalBg").classList.add("show"); $("fSerial").focus();
+}
+function closeModal() { $("modal").classList.remove("show"); $("modalBg").classList.remove("show"); }
+$("newBtn").addEventListener("click", openModal); $("fCancel").addEventListener("click", closeModal); $("modalBg").addEventListener("click", closeModal);
+$("fSave").addEventListener("click", async () => {
+  const d = { serial: $("fSerial").value.trim().toUpperCase(), model: $("fModel").value, city: $("fCity").value.trim(), description: $("fDesc").value.trim() };
+  if (!warranty(d)) return ($("fErr").textContent = "Serial must look like MB12-240518-0042");
+  if (!d.city) return ($("fErr").textContent = "Please enter a city");
+  try { const c = await createClaim(d); closeModal(); render(); toast(`${c.claimNo} raised`); openClaim(c.claimNo); }
+  catch (err) { $("fErr").textContent = err.message; }
+});
+
+/* ============ 9. Start-up: standalone by default; backend mode when served over http ============ */
+function refreshMode(h) {
+  const name = { claude: "Claude", gemini: "Gemini" };
+  const ai = net.server ? (h && h.ai ? name[h.ai] + " (server)" : net.ai ? name[net.ai] + " (server)" : "offline rules") : getKey() ? name[$("provider").value] + " (browser key)" : "offline rules";
+  $("mode").textContent = (net.server ? "Backend + SQLite" : "Standalone demo") + " · AI: " + ai;
+}
+async function doLogin() {
+  try {
+    const r = await api("/api/login", { method: "POST", body: { username: $("user").value.trim(), password: $("pass").value } });
+    Object.assign(net, { token: r.token, role: r.role, name: r.name });
+    claims.splice(0, claims.length, ...(await api("/api/claims")).claims);
+    $("login").classList.remove("show"); $("who").hidden = $("logoutBtn").hidden = false; $("who").textContent = `${r.name} · ${r.role}`;
+    render(); toast(`Welcome, ${r.name}`);
+  } catch (err) { $("loginErr").textContent = err.message; }
+}
+$("loginBtn").addEventListener("click", doLogin);
+$("pass").addEventListener("keydown", (e) => { if (e.key === "Enter") doLogin(); });
+$("login").addEventListener("click", (e) => { const c = e.target.closest("[data-u]"); if (c) { $("user").value = c.dataset.u; $("pass").value = c.dataset.p; } });
+$("logoutBtn").addEventListener("click", () => location.reload());
+
+render(); refreshMode();
+if (location.protocol.startsWith("http")) {
+  api("/api/health").then((h) => {
+    net.server = true; net.ai = h.ai; net.role = "viewer"; claims.length = 0; refreshMode(h); render();
+    $("login").classList.add("show"); $("user").focus();
+  }).catch(() => {});          // opened as a file, or no backend: stay standalone
+}
+</script>
+</body>
+</html>

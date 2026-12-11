@@ -1,0 +1,32 @@
+NOTES - Battery Warranty Claims Dashboard (Megamp task)
+Author: Jagaththarini
+
+HOW TO RUN
+- Required task: open index.html in any modern browser. No install, no server, no backend.
+- Optional full app: see README.md (cd backend; node server.js; open http://localhost:3000).
+  It adds login with roles, saved claims with audit history, and server-side AI.
+
+WHAT IS DONE
+- Required task (index.html, plain HTML/CSS/JS, opens directly in a browser): 15 made-up claims, summary cards
+  (total + per status), claims table with search by claim number or serial and status filter, stage button
+  (New -> Inspection -> Approved or Rejected; stages cannot be skipped or reversed) with cards and table
+  updating at once.
+- Extra interactivity: click row for detail panel (history, notes, warranty check from the serial number),
+  raise new claims, sortable columns, claims-by-city chart that filters, CSV export, dark mode, toasts,
+  flag for claims open more than 7 days.
+- Extra AI: plain-English filter, claim summary and per-claim assessment. Works offline with simple rules,
+  or with Google AI Studio (Gemini API) through a key.
+- Optional backend (README.md): Node.js + built-in SQLite database with users, batteries, claims and claim_history
+  tables, login, four roles checked on the server, audit history, and the AI key kept on the server.
+
+WHAT I WOULD ADD WITH MORE TIME
+- Host on Azure with company single sign-on, as in proposal.pdf. SQLite is enough for a small team;
+  move to PostgreSQL if usage grows.
+- Admin screen for managing users; password change; session expiry.
+- Pagination, date-range filter, charts over time, email alerts for claims waiting too long.
+- Photo upload of the failed battery; automated tests for stage rules and filters; accessibility audit.
+
+AI TOOLS USED
+- Claude (Anthropic): used to help plan, write and review the code and the proposal.
+  I tested the page and can explain every part of it.
+- Google AI Studio (Gemini API): used inside the dashboard for the optional AI Assistant feature.

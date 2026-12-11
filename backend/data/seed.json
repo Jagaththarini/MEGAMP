@@ -1,0 +1,17 @@
+[
+ {"claimNo":"WC-1001","serial":"MB12-240518-0042","model":"MB-12V-100Ah","city":"Mysuru","date":"2026-11-28","status":"Inspection","description":"Battery drains within two hours of full charge."},
+ {"claimNo":"WC-1002","serial":"MB12-240611-0107","model":"MB-12V-100Ah","city":"Bengaluru","date":"2026-12-05","status":"New","description":"Battery will not charge; indicator stays red."},
+ {"claimNo":"WC-1003","serial":"MB24-240302-0311","model":"MB-24V-200Ah","city":"Mangaluru","date":"2026-11-12","status":"Approved","description":"Swollen casing after three months of use."},
+ {"claimNo":"WC-1004","serial":"MB12-240719-0555","model":"MB-12V-150Ah","city":"Hubballi","date":"2026-12-02","status":"New","description":"Sudden power cut-off under normal load."},
+ {"claimNo":"WC-1005","serial":"MB48-240123-0019","model":"MB-48V-100Ah","city":"Chennai","date":"2026-11-05","status":"Rejected","description":"Terminal corrosion; water damage found."},
+ {"claimNo":"WC-1006","serial":"MB12-240809-0620","model":"MB-12V-150Ah","city":"Mysuru","date":"2026-11-30","status":"Inspection","description":"Backup time dropped to half of rated."},
+ {"claimNo":"WC-1007","serial":"MB24-240415-0204","model":"MB-24V-200Ah","city":"Hyderabad","date":"2026-11-20","status":"Approved","description":"Cell imbalance reported by the inverter."},
+ {"claimNo":"WC-1008","serial":"MB12-240901-0733","model":"MB-12V-100Ah","city":"Bengaluru","date":"2026-12-07","status":"New","description":"Unusual heating while charging."},
+ {"claimNo":"WC-1009","serial":"MB48-240210-0088","model":"MB-48V-100Ah","city":"Mysuru","date":"2026-11-15","status":"Inspection","description":"Voltage falls sharply when load is applied."},
+ {"claimNo":"WC-1010","serial":"MB12-240522-0391","model":"MB-12V-150Ah","city":"Chennai","date":"2026-11-02","status":"Rejected","description":"Customer used an incompatible charger."},
+ {"claimNo":"WC-1011","serial":"MB24-240630-0456","model":"MB-24V-200Ah","city":"Bengaluru","date":"2026-12-01","status":"New","description":"Leaking electrolyte near the vent cap."},
+ {"claimNo":"WC-1012","serial":"MB12-241002-0810","model":"MB-12V-100Ah","city":"Hubballi","date":"2026-11-25","status":"Inspection","description":"Fails to start the inverter after a power cut."},
+ {"claimNo":"WC-1013","serial":"MB48-240705-0127","model":"MB-48V-100Ah","city":"Mangaluru","date":"2026-11-18","status":"Approved","description":"Capacity test shows 40% of rated Ah."},
+ {"claimNo":"WC-1014","serial":"MB12-241015-0902","model":"MB-12V-150Ah","city":"Hyderabad","date":"2026-12-06","status":"New","description":"Battery shows full charge but dies at once."},
+ {"claimNo":"WC-1015","serial":"MB24-240828-0267","model":"MB-24V-200Ah","city":"Mysuru","date":"2026-11-22","status":"Approved","description":"Internal short circuit detected by service centre."}
+]

@@ -1,0 +1,8 @@
+{
+  "name": "megamp-claims-backend",
+  "version": "3.0.0",
+  "private": true,
+  "description": "Battery warranty claims API (Node + built-in SQLite, no dependencies)",
+  "scripts": { "start": "node server.js", "reset": "node server.js --reset" },
+  "engines": { "node": ">=22.13" }
+}
